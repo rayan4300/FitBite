@@ -1,0 +1,7 @@
+.env*
+.git
+.vercel
+node_modules
+dist
+server/*.test.mjs
+supabase/migrations

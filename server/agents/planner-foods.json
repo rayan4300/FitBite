@@ -1,0 +1,330 @@
+{
+    "rice":  {
+                 "name":  "أرز أبيض مطبوخ",
+                 "fdcId":  168878,
+                 "tags":  [
+
+                          ],
+                 "per100g":  {
+                                 "protein":  2.69,
+                                 "fat":  0.28,
+                                 "carbs":  28.17,
+                                 "calories":  130
+                             }
+             },
+    "quinoa":  {
+                   "name":  "كينوا مطبوخة",
+                   "fdcId":  168917,
+                   "tags":  [
+
+                            ],
+                   "per100g":  {
+                                   "protein":  4.4,
+                                   "fat":  1.92,
+                                   "carbs":  21.3,
+                                   "calories":  120
+                               }
+               },
+    "oats":  {
+                 "name":  "شوفان جاف",
+                 "fdcId":  169705,
+                 "tags":  [
+                              "gluten"
+                          ],
+                 "per100g":  {
+                                 "protein":  16.89,
+                                 "fat":  6.9,
+                                 "carbs":  66.27,
+                                 "calories":  389
+                             }
+             },
+    "bread":  {
+                  "name":  "خبز قمح كامل",
+                  "fdcId":  172688,
+                  "tags":  [
+                               "gluten",
+                               "wheat"
+                           ],
+                  "per100g":  {
+                                  "fat":  3.5,
+                                  "carbs":  42.71,
+                                  "calories":  252,
+                                  "protein":  12.45
+                              }
+              },
+    "chicken":  {
+                    "name":  "صدر دجاج مشوي",
+                    "fdcId":  171477,
+                    "tags":  [
+                                 "meat"
+                             ],
+                    "per100g":  {
+                                    "fat":  3.57,
+                                    "carbs":  0,
+                                    "calories":  165,
+                                    "protein":  31.02
+                                }
+                },
+    "salmon":  {
+                   "name":  "سلمون مطبوخ",
+                   "fdcId":  175168,
+                   "tags":  [
+                                "fish",
+                                "meat"
+                            ],
+                   "per100g":  {
+                                   "fat":  12.35,
+                                   "carbs":  0,
+                                   "protein":  22.1,
+                                   "calories":  206
+                               }
+               },
+    "egg":  {
+                "name":  "بيض مسلوق",
+                "fdcId":  173424,
+                "tags":  [
+                             "egg"
+                         ],
+                "per100g":  {
+                                "calories":  155,
+                                "protein":  12.58,
+                                "fat":  10.61,
+                                "carbs":  1.12
+                            }
+            },
+    "yogurt":  {
+                   "name":  "زبادي يوناني سادة",
+                   "fdcId":  170894,
+                   "tags":  [
+                                "dairy"
+                            ],
+                   "per100g":  {
+                                   "protein":  10.19,
+                                   "fat":  0.39,
+                                   "carbs":  3.6,
+                                   "calories":  59
+                               }
+               },
+    "milk":  {
+                 "name":  "حليب قليل الدسم",
+                 "fdcId":  171267,
+                 "tags":  [
+                              "dairy"
+                          ],
+                 "per100g":  {
+                                 "protein":  3.3,
+                                 "carbs":  4.8,
+                                 "calories":  50,
+                                 "fat":  1.98
+                             }
+             },
+    "lentils":  {
+                    "name":  "عدس مطبوخ",
+                    "fdcId":  172421,
+                    "tags":  [
+                                 "legumes"
+                             ],
+                    "per100g":  {
+                                    "carbs":  20.13,
+                                    "calories":  116,
+                                    "protein":  9.02,
+                                    "fat":  0.38
+                                }
+                },
+    "chickpeas":  {
+                      "name":  "حمص مطبوخ",
+                      "fdcId":  173757,
+                      "tags":  [
+                                   "legumes"
+                               ],
+                      "per100g":  {
+                                      "carbs":  27.42,
+                                      "calories":  164,
+                                      "fat":  2.59,
+                                      "protein":  8.86
+                                  }
+                  },
+    "beans":  {
+                  "name":  "فاصوليا سوداء مطبوخة",
+                  "fdcId":  173735,
+                  "tags":  [
+                               "legumes"
+                           ],
+                  "per100g":  {
+                                  "fat":  0.54,
+                                  "carbs":  23.71,
+                                  "calories":  132,
+                                  "protein":  8.86
+                              }
+              },
+    "tofu":  {
+                 "name":  "توفو صلب",
+                 "fdcId":  172475,
+                 "tags":  [
+                              "soy",
+                              "legumes"
+                          ],
+                 "per100g":  {
+                                 "carbs":  2.78,
+                                 "calories":  144,
+                                 "protein":  17.27,
+                                 "fat":  8.72
+                             }
+             },
+    "banana":  {
+                   "name":  "موز",
+                   "fdcId":  173944,
+                   "tags":  [
+
+                            ],
+                   "per100g":  {
+                                   "carbs":  22.84,
+                                   "calories":  89,
+                                   "protein":  1.09,
+                                   "fat":  0.33
+                               }
+               },
+    "apple":  {
+                  "name":  "تفاح بقشره",
+                  "fdcId":  171688,
+                  "tags":  [
+
+                           ],
+                  "per100g":  {
+                                  "carbs":  13.81,
+                                  "calories":  52,
+                                  "fat":  0.17,
+                                  "protein":  0.26
+                              }
+              },
+    "orange":  {
+                   "name":  "برتقال",
+                   "fdcId":  169097,
+                   "tags":  [
+
+                            ],
+                   "per100g":  {
+                                   "fat":  0.12,
+                                   "carbs":  11.75,
+                                   "calories":  47,
+                                   "protein":  0.94
+                               }
+               },
+    "avocado":  {
+                    "name":  "أفوكادو",
+                    "fdcId":  171705,
+                    "tags":  [
+
+                             ],
+                    "per100g":  {
+                                    "protein":  2,
+                                    "fat":  14.66,
+                                    "carbs":  8.53,
+                                    "calories":  160
+                                }
+                },
+    "almond":  {
+                   "name":  "لوز",
+                   "fdcId":  170567,
+                   "tags":  [
+                                "nuts"
+                            ],
+                   "per100g":  {
+                                   "protein":  21.15,
+                                   "fat":  49.93,
+                                   "carbs":  21.55,
+                                   "calories":  579
+                               }
+               },
+    "olive":  {
+                  "name":  "زيت زيتون",
+                  "fdcId":  171413,
+                  "tags":  [
+
+                           ],
+                  "per100g":  {
+                                  "fat":  100,
+                                  "carbs":  0,
+                                  "calories":  884,
+                                  "protein":  0
+                              }
+              },
+    "potato":  {
+                   "name":  "بطاطس مسلوقة",
+                   "fdcId":  170438,
+                   "tags":  [
+
+                            ],
+                   "per100g":  {
+                                   "carbs":  20.13,
+                                   "calories":  87,
+                                   "fat":  0.1,
+                                   "protein":  1.87
+                               }
+               },
+    "sweetPotato":  {
+                        "name":  "بطاطا حلوة مخبوزة",
+                        "fdcId":  168483,
+                        "tags":  [
+
+                                 ],
+                        "per100g":  {
+                                        "carbs":  20.71,
+                                        "calories":  90,
+                                        "fat":  0.15,
+                                        "protein":  2.01
+                                    }
+                    },
+    "tomato":  {
+                   "name":  "طماطم",
+                   "fdcId":  170457,
+                   "tags":  [
+
+                            ],
+                   "per100g":  {
+                                   "carbs":  3.89,
+                                   "calories":  18,
+                                   "fat":  0.2,
+                                   "protein":  0.88
+                               }
+               },
+    "cucumber":  {
+                     "name":  "خيار",
+                     "fdcId":  168409,
+                     "tags":  [
+
+                              ],
+                     "per100g":  {
+                                     "carbs":  3.63,
+                                     "calories":  15,
+                                     "fat":  0.11,
+                                     "protein":  0.65
+                                 }
+                 },
+    "carrot":  {
+                   "name":  "جزر",
+                   "fdcId":  170393,
+                   "tags":  [
+
+                            ],
+                   "per100g":  {
+                                   "protein":  0.93,
+                                   "fat":  0.24,
+                                   "carbs":  9.58,
+                                   "calories":  41
+                               }
+               },
+    "broccoli":  {
+                     "name":  "بروكلي مطبوخ",
+                     "fdcId":  169967,
+                     "tags":  [
+
+                              ],
+                     "per100g":  {
+                                     "fat":  0.41,
+                                     "protein":  2.38,
+                                     "carbs":  7.18,
+                                     "calories":  35
+                                 }
+                 }
+}
