@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, CalendarDays, Camera, ChartNoAxesColumnIncreasing, CircleUserRound, ClipboardList, CookingPot, Flame, ImagePlus, Leaf, Menu, Target, Utensils, X, Moon, Sun, Eye, EyeOff } from 'lucide-react'
+import { Activity, CalendarDays, Camera, ChartNoAxesColumnIncreasing, CircleUserRound, ClipboardList, CookingPot, Flame, ImagePlus, Leaf, Menu, House, PencilLine, ArrowLeft, Utensils, X, Moon, Sun, Eye, EyeOff } from 'lucide-react'
 import '@fontsource-variable/tajawal/400.css'
 import '@fontsource-variable/tajawal/500.css'
 import '@fontsource-variable/tajawal/700.css'
@@ -23,6 +23,7 @@ import { fetchNutritionTargets } from './services/nutrition'
 import { demoAgents, sampleTarget } from './services/demo'
 
 const routes = [
+  { path: '/', title: 'الرئيسية', icon: House },
   { path: '/dashboard', title: 'لوحة التحكم', icon: ChartNoAxesColumnIncreasing },
   { path: '/analysis', title: 'تحليل الوجبة', icon: Camera },
   { path: '/plans', title: 'الخطط الغذائية', icon: CalendarDays },
@@ -37,8 +38,8 @@ function Brand() {
 }
 
 function Header({ signedIn }: { signedIn: boolean }) {
-  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const [dark, setDark] = useState(() => localStorage.getItem('fitbite-theme') === 'dark')
   function toggleTheme() {
     const next = dark ? 'light' : 'dark'
@@ -46,45 +47,80 @@ function Header({ signedIn }: { signedIn: boolean }) {
     localStorage.setItem('fitbite-theme', next)
     setDark(!dark)
   }
-  const isPublic = ['/', '/login', '/signup'].includes(pathname)
-  const links = isPublic
-    ? [{ path: '/', title: 'الرئيسية' }, { path: '/dashboard', title: 'لوحة التحكم' }, { path: '/plans', title: 'الخطط الغذائية' }]
-    : routes
-  return <header className="topbar"><div className="shell nav-wrap">
+
+  return <header className="topbar" onKeyDown={(event) => {
+    if (event.key === 'Escape' && open) { setOpen(false); menuButton.current?.focus() }
+  }}><div className="shell nav-wrap">
     <Brand />
-    <button className="icon-button menu-toggle" type="button" aria-expanded={open} aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
-    <nav aria-label="القائمة الرئيسية" className={open ? 'navigation open' : 'navigation'}>
-      {links.map(({ path, title }) => <NavLink end key={path} to={path} onClick={() => setOpen(false)}>{title}</NavLink>)}
+    <button ref={menuButton} className="menu-toggle" type="button" aria-controls="main-navigation"
+      aria-expanded={open} aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} onClick={() => setOpen(!open)}>
+      {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+    </button>
+    <nav id="main-navigation" aria-label="القائمة الرئيسية" className={open ? 'navigation open' : 'navigation'}>
+      {routes.map(({ path, title, icon: Icon }) => <NavLink end={path !== '/profile'} key={path} to={path} onClick={() => setOpen(false)}>
+        <Icon size={18} aria-hidden="true" />{title}
+      </NavLink>)}
     </nav>
-    <button type="button" className="theme-toggle" aria-label={dark ? 'الوضع الفاتح' : 'الوضع الداكن'} onClick={toggleTheme}>{dark ? <Sun size={20} /> : <Moon size={20} />}</button>
-    {isPublic && <Link className="btn btn-outline nav-action" to={signedIn ? "/profile" : "/login"}>{signedIn ? "حسابي" : "تسجيل الدخول"}</Link>}
+    <div className="nav-actions">
+      <button type="button" className="theme-toggle" aria-label={dark ? 'الوضع الفاتح' : 'الوضع الداكن'} onClick={toggleTheme}>{dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}</button>
+      <Link className="btn btn-outline nav-action" to={signedIn ? '/profile' : '/login'} onClick={() => setOpen(false)}>{signedIn ? 'حسابي' : 'تسجيل الدخول'}</Link>
+    </div>
   </div></header>
 }
 
 function Landing({ signedIn }: { signedIn: boolean }) {
+  const profilePath = signedIn ? '/profile' : '/setup'
   const features = [
-    { icon: Target, color: 'green', title: 'احسب احتياجك الغذائي', text: 'اعرف احتياجك اليومي من السعرات والبروتين والكربوهيدرات والدهون.', path: signedIn ? '/profile' : '/setup' },
-    { icon: Camera, color: 'orange', title: 'حلّل وجبتك بصورة', text: 'ارفع صورة وجبتك وتحقق من الأطعمة والقيم الغذائية المقدّرة قبل حفظها.', path: '/analysis' },
-    { icon: CalendarDays, color: 'green', title: 'خطّط لوجباتك', text: 'أنشئ خطة لبقية اليوم أو ليوم كامل أو لأسبوع حسب احتياجك وتفضيلاتك.', path: '/plans' },
+    { icon: Camera, color: 'orange', title: 'تحليل الوجبة', text: 'أضف صورة أو وصفًا لوجبتك وشاهد تقدير مكوناتها وقيمها الغذائية.', path: '/analysis', action: 'حلّل وجبة' },
+    { icon: ClipboardList, color: 'green', title: 'سجل الوجبات', text: 'راجع الوجبات التي حفظتها حسب اليوم، مع تفاصيل كل وجبة وصورتها إن أضفتها.', path: '/history', action: 'افتح السجل' },
+    { icon: CalendarDays, color: 'green', title: 'خطط غذائية اختيارية', text: 'استكشف اقتراحات لبقية اليوم أو لأسبوع. لا تُضاف الوجبات المقترحة تلقائيًا إلى سجل ما أكلته.', path: '/plans', action: 'استكشف الخطط' },
+  ]
+  const steps = [
+    { icon: CircleUserRound, title: 'أكمل بياناتك الشخصية', text: 'أضف بياناتك وتفضيلاتك لتظهر في ملفك الشخصي.' },
+    { icon: Camera, title: 'حلّل وجبتك', text: 'أضف صورة، أو اكتب وصفًا لما أكلت، أو استخدمهما معًا.' },
+    { icon: PencilLine, title: 'راجع النتيجة واحفظها', text: 'القيم تقديرية. صحّح المكونات أو الكميات إذا لزم الأمر، ثم أكّد الحفظ.' },
+    { icon: ClipboardList, title: 'تابع وجباتك المسجّلة', text: 'ارجع إلى سجل الوجبات أو لوحة التحكم لمراجعة ما حفظته.' },
+    { icon: CalendarDays, title: 'استكشف الخطط عند الحاجة', text: 'استخدم اقتراحات الخطط إذا أردت أفكارًا لوجبات قادمة.' },
   ]
   return <>
     <section className="hero shell">
       <div className="hero-copy">
-        <div className="eyebrow"><Leaf size={17} /> التغذية الرياضية</div>
         <h1>كُل بذكاء،<br /><em>تمرّن بقوة.</em></h1>
-        <p>احسب احتياجك الغذائي، تابع وجباتك، وخطّط لأسبوعك من مكان واحد.</p>
-        <div className="flex flex-wrap gap-3"><Link className="btn btn-primary" to={signedIn ? '/dashboard' : '/setup'}>{signedIn ? 'لوحة التحكم' : 'ابدأ كزائر'}</Link><a className="btn btn-outline" href="#features">استكشف المزايا</a></div>
+        <p>حلّل وجبتك بالذكاء الاصطناعي باستخدام صورة أو وصف أو كليهما. راجع المكونات والقيم الغذائية المقدّرة قبل حفظ الوجبة في سجلك.</p>
+        <div className="flex flex-wrap gap-3">
+          <Link className="btn btn-primary" to="/analysis"><Camera size={19} aria-hidden="true" /> ابدأ تحليل وجبتك</Link>
+          <a className="btn btn-outline" href="#how-it-works">كيف يعمل الموقع؟</a>
+        </div>
+        <Link className="text-link" to={signedIn ? '/dashboard' : profilePath}>{signedIn ? 'لوحة التحكم' : 'ابدأ كزائر'}</Link>
       </div>
       <div className="hero-visual">
         <img src="/hero.jpg" alt="طبق خضار طازجة ومكونات متنوعة" />
-        <div className="hero-note"><span className="glyph orange"><Flame size={22} /></span><div><small>مثال على هدف السعرات</small><strong>{number.format(2200)} سعرة حرارية</strong></div></div>
       </div>
     </section>
-    <section id="features" className="features"><div className="shell">
-      <h2>أدوات تغذيتك الرياضية</h2>
-      <div className="feature-grid">{features.map(({ icon: Icon, color, title, text, path }) => <Link to={path} className="card feature" key={path}><span className={'glyph ' + color}><Icon size={23} /></span><h3>{title}</h3><p>{text}</p></Link>)}</div>
+    <section id="how-it-works" className="shell home-guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">كيف يعمل FitBite؟</h2>
+      <ol className="guide-steps">{steps.map(({ icon: Icon, title, text }, index) => <li key={title}>
+        <span className={index === 1 ? 'glyph orange' : 'glyph green'}><Icon size={20} aria-hidden="true" /></span>
+        <h3>{title}</h3><p>{text}</p>
+      </li>)}</ol>
+    </section>
+    <section className="features" aria-labelledby="features-title"><div className="shell">
+      <h2 id="features-title">أدوات FitBite</h2>
+      <div className="feature-grid">{features.map(({ icon: Icon, color, title, text, path, action }) => <Link to={path} className="card feature" key={path}>
+        <span className={'glyph ' + color}><Icon size={23} aria-hidden="true" /></span>
+        <h3>{title}</h3><p>{text}</p>
+        <span className="btn btn-outline feature-action">{action}<ArrowLeft size={17} aria-hidden="true" /></span>
+      </Link>)}</div>
     </div></section>
   </>
+}
+
+function Footer() {
+  return <footer><div className="shell footer-content">
+    <Brand />
+    <nav aria-label="روابط التذييل" className="footer-links">{routes.map(({ path, title }) =>
+      <Link key={path} to={path}>{title}</Link>)}</nav>
+  </div></footer>
 }
 
 function Page({ title, description, children, action }: { title: string; description?: string; children: ReactNode; action?: ReactNode }) {
@@ -552,7 +588,7 @@ function FitBite({ account }: { account: ReturnType<typeof useAccount> }) {
     <Route path="/profile/edit" element={withAccountData(<Setup profile={profile} target={target} token={account.session?.access_token} onSave={saveProfile} />)} />
     <Route path="/dashboard" element={withAccountData(<Dashboard target={target} meals={meals} timezone={timezone} day={day} />)} />
     <Route path="/analysis" element={withAccountData(<Analysis onSave={savePhoto} token={account.session?.access_token} />)} />
-    <Route path="/plans" element={withAccountData(account.session ? <Page title="الخطط الغذائية" description="راجع وجباتك المخططة وقارنها بهدفك اليومي.">
+    <Route path="/plans" element={withAccountData(account.session ? <Page title="الخطط الغذائية" description="استكشف اقتراحات اختيارية. لا تُضاف وجبات الخطة تلقائيًا إلى سجل الوجبات.">
       <SmartMealPlans token={account.session.access_token} meals={meals} timezone={timezone} today={day} preferences={{ preferred: profile?.preferences, ...foodSettings }} />
     </Page> : <Plans profile={profile} planner={demoAgents.planning} />)} />
     <Route path="/history" element={withAccountData(<Page title="سجل الوجبات" description={owner ? 'الوجبات المحفوظة في حسابك.' : 'الوجبات التي أضفتها خلال الجلسة الحالية.'} action={<Link className="btn btn-primary" to="/analysis">إضافة وجبة اليوم</Link>}><MealLog meals={meals} timezone={timezone} today={day} loadDetails={repository?.mealDetails} remove={repository ? async (id) => {
@@ -560,7 +596,7 @@ function FitBite({ account }: { account: ReturnType<typeof useAccount> }) {
     } : undefined} /></Page>)} />
     <Route path="/profile" element={<ProfilePage target={target} onSave={saveProfile} profile={dataStatus === 'ready' ? profile : null} account={account} loadError={dataStatus === 'error'} loading={dataStatus === 'loading' || account.status === 'loading'} />} />
     <Route path="*" element={<Page title="الصفحة غير موجودة"><Link to="/" className="btn btn-primary">العودة للرئيسية</Link></Page>} />
-  </Routes></main><footer><div className="shell footer-content"><Brand /><span>كُل بذكاء، تمرّن بقوة.</span><Link className="text-link" to="/profile">الملف الشخصي</Link></div></footer></>
+  </Routes></main><Footer /></>
 }
 
 document.documentElement.dataset.theme = localStorage.getItem('fitbite-theme') === 'dark' ? 'dark' : 'light'
