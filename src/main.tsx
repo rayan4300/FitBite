@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, CalendarDays, Camera, ChartNoAxesColumnIncreasing, CircleUserRound, ClipboardList, CookingPot, Flame, ImagePlus, Leaf, Menu, House, PencilLine, ArrowLeft, Utensils, X, Moon, Sun, Eye, EyeOff } from 'lucide-react'
+import { Activity, CalendarDays, Camera, ChartNoAxesColumnIncreasing, CircleUserRound, ClipboardList, CookingPot, Flame, ImagePlus, Leaf, Menu, House, PencilLine, ArrowLeft, LoaderCircle, CircleCheck, Info, Utensils, X, Moon, Sun, Eye, EyeOff } from 'lucide-react'
 import '@fontsource-variable/tajawal/400.css'
 import '@fontsource-variable/tajawal/500.css'
 import '@fontsource-variable/tajawal/700.css'
@@ -10,7 +10,7 @@ import '@fontsource-variable/tajawal/900.css'
 import './styles.css'
 import { goals, macroLabels, mealSlotLabels, type Meal, type MealPlan, type MealPreferences, type Nutrition, type Profile, type VisionEstimate } from './domain'
 import { DailyProgress, MealLog } from './MealLog'
-import { AnalysisResult, initialReview, type Reviewed } from './AnalysisResult'
+import { AnalysisResult, componentIncomplete, initialReview, mealTotals, type Reviewed } from './AnalysisResult'
 import { arabicNumber } from './numberFormat'
 import { useCalendarDay, accountTimezone, mealTypes, originalPhoto, sumIntake, todaysMeals, type MealType, type PhotoRecord } from './intake'
 import { createNutritionRepository } from './services/supabase'
@@ -251,10 +251,10 @@ function Setup({ profile, target, token, onSave }: {
   </Page>
 }
 
-function Metrics({ values, consumed }: { values: Nutrition; consumed?: Nutrition }) {
+function Metrics({ values, consumed }: { values: Nutrition | null; consumed?: Nutrition }) {
   return <div className="metrics">
-    <div className="card metric calorie"><span className="glyph orange"><Flame size={21} /></span><span>السعرات الحرارية</span><strong>{number.format(values.calories)}</strong>{consumed && <small>المسجّل {number.format(consumed.calories)} سعرة</small>}</div>
-    {(Object.keys(macroLabels) as (keyof typeof macroLabels)[]).map((key) => <div className="card metric" key={key}><span className="glyph green"><Activity size={21} /></span><span>{macroLabels[key]}</span><strong>{number.format(values[key])} <small>غ</small></strong>{consumed && <small>المسجّل {number.format(consumed[key])} غ</small>}</div>)}
+    <div className="card metric calorie"><span className="glyph orange"><Flame size={21} /></span><span>السعرات الحرارية</span><strong>{values ? number.format(values.calories) : 'غير متاح'}</strong>{consumed && <small>المسجّل {number.format(consumed.calories)} سعرة</small>}</div>
+    {(Object.keys(macroLabels) as (keyof typeof macroLabels)[]).map((key) => <div className="card metric" key={key}><span className="glyph green"><Activity size={21} /></span><span>{macroLabels[key]}</span><strong>{values ? <>{number.format(values[key])} <small>غ</small></> : 'غير متاح'}</strong>{consumed && <small>المسجّل {number.format(consumed[key])} غ</small>}</div>)}
   </div>
 }
 
@@ -277,11 +277,16 @@ function Analysis({ onSave, token }: {
   const [preview, setPreview] = useState('')
   const [result, setResult] = useState<VisionEstimate | null>(null)
   const [reviewed, setReviewed] = useState<Reviewed | null>(null)
+  const [editing, setEditing] = useState(false)
+  const totals = reviewed ? mealTotals(reviewed.components) : null
+  const estimatedQuantities = reviewed?.components.some(({ quantitySource }) => quantitySource === 'estimated')
   const savingRequest = useRef(false)
   const [recordType, setRecordType] = useState<MealType>('breakfast')
   const suggested = useLocation().state as { name?: string; description?: string } | null
   const [checkEnergy, setCheckEnergy] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
+  const [showSuccess, setShowSuccess] = useState(false)
+  const resultsSection = useRef<HTMLElement>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [error, setError] = useState('')
@@ -289,6 +294,19 @@ function Analysis({ onSave, token }: {
   const navigate = useNavigate()
 
   useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => {
+    if (!result) return
+    const frame = window.requestAnimationFrame(() => {
+      const section = resultsSection.current
+      if (!section) return
+      const navHeight = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0
+      section.style.scrollMarginTop = (navHeight + 12) + 'px'
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      section.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' })
+    })
+    const timer = window.setTimeout(() => setShowSuccess(false), 4500)
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer) }
+  }, [result])
   useEffect(() => {
     if (!file) return
     const url = URL.createObjectURL(file)
@@ -307,6 +325,8 @@ function Analysis({ onSave, token }: {
     const controller = new AbortController()
     pending.current = controller
     setResult(null)
+    setShowSuccess(false)
+    setEditing(false)
     setError('')
     setSaveError('')
     setAnalyzing(true)
@@ -315,7 +335,9 @@ function Analysis({ onSave, token }: {
         image: file, name: String(data.get('name')).trim(),
         preparation: String(data.get('preparation')).trim(), grams: grams ? Number(grams) : null,
       }, token, controller.signal)
+      if (controller.signal.aborted) return
       setReviewed(initialReview(estimate))
+      setShowSuccess(true)
       setResult(estimate)
     } catch (error) {
       if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'تعذّر تحليل الوجبة.')
@@ -327,8 +349,9 @@ function Analysis({ onSave, token }: {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!result || !reviewed || savingRequest.current || !token) return
-    const { name, calories, protein, carbs, fat, grams, components } = reviewed
+    if (!result || !reviewed || !totals || editing || savingRequest.current || !token) return
+    const { name, components } = reviewed
+    const { calories, protein, carbs, fat, grams } = totals
     const estimatedEnergy = 4 * (protein + carbs) + 9 * fat
     if (Math.abs(calories - estimatedEnergy) > Math.max(45, estimatedEnergy * .22) && !checkEnergy) {
       setCheckEnergy(true)
@@ -339,7 +362,7 @@ function Analysis({ onSave, token }: {
     setSaveError('')
     try {
       await onSave({ id: result.id, name, type: recordType, components,
-        analysis: { ...result, manual: reviewed.manual, manualTotal: reviewed.manualTotal }, grams, calories, protein, carbs, fat }, file)
+        analysis: { manual: reviewed.manual, estimated: true }, grams, calories, protein, carbs, fat }, file)
       navigate('/history')
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'تعذّر حفظ الوجبة. حاول مرة أخرى.')
@@ -351,7 +374,7 @@ function Analysis({ onSave, token }: {
 
   return <Page title="تحليل الوجبة" description="أضف صورة أو وصفًا للوجبة أو استخدمهما معًا لتقدير الكميات والقيم الغذائية.">
     <p className="notice">تُرسل الصورة أو الوصف إلى خدمة التحليل. يمكنك مراجعة تقديرات الوزن والمغذيات وتعديلها قبل الحفظ.</p>
-    <form className="card form-card" onSubmit={submit} onChange={() => { setResult(null); setSaveError(''); setCheckEnergy(false) }} aria-busy={analyzing}>
+    <form className="card form-card" onSubmit={submit} onChange={() => { setResult(null); setShowSuccess(false); setSaveError(''); setCheckEnergy(false) }} aria-busy={analyzing}>
       <label className="upload">{file && preview ? <img src={preview} alt="معاينة صورة الوجبة" /> : <ImagePlus size={32} />}<span>{file ? 'تغيير صورة الوجبة' : 'اختر صورة الوجبة'}</span><small>JPEG أو PNG أو WebP حتى ١٠ ميغابايت</small>
         <input aria-label="صورة الوجبة" type="file" accept="image/jpeg,image/png,image/webp" disabled={analyzing || saving} onChange={(event) => {
           const selected = event.target.files?.[0]
@@ -373,22 +396,31 @@ function Analysis({ onSave, token }: {
       </div>
       <Field label="وصف الوجبة وطريقة الطهي"><textarea name="preparation" defaultValue={suggested?.description ?? ''} rows={3} maxLength={300} disabled={analyzing || saving} placeholder="مثال، دجاج مشوي بقليل من الزيت" /></Field>
       {error && <p role="alert" className="notice">{error}</p>}
-      {token ? <button className="btn btn-primary" disabled={analyzing || saving}>{analyzing ? 'جارٍ تحليل الصورة…' : 'حلّل الوجبة'}</button> : <Link className="btn btn-primary" to="/login">سجّل الدخول لتحليل الوجبة</Link>}
+      {token ? <button className="btn btn-primary" disabled={analyzing || saving}>{analyzing ? <><LoaderCircle className="analysis-spinner" size={20} aria-hidden="true" /> جارٍ تحليل الوجبة…</> : 'حلّل الوجبة'}</button> : <Link className="btn btn-primary" to="/login">سجّل الدخول لتحليل الوجبة</Link>}
     </form>
-    {result && reviewed && <section className="results">
+    {analyzing && <p role="status" className="sr-only">جارٍ تحليل الوجبة…</p>}
+    <div role="status" className={showSuccess ? 'analysis-success card' : 'sr-only'}>
+      {showSuccess && <><CircleCheck size={21} aria-hidden="true" />تم تحليل الوجبة بنجاح</>}
+    </div>
+    {result && reviewed && <section ref={resultsSection} className="results">
       <div className="section-heading"><h2>{reviewed.name} · {reviewed.manual ? 'نتيجة مراجعة' : 'النتيجة التقديرية'}</h2></div>
-      <Metrics values={reviewed} />
-      <p>القيم تقديرية. قد يصعب تحديد بعض الكميات والزيوت من الصورة.</p>
-      <AnalysisResult key={result.id} value={reviewed} disabled={saving} onChange={(value) => {
+      <Metrics values={totals} />
+      {estimatedQuantities && <aside className="analysis-info" aria-label="ملاحظة عن الكميات">
+        <Info size={20} aria-hidden="true" />
+        <p>الكميات التي لم تحددها في الوصف تقديرية بناءً على تحليل الذكاء الاصطناعي، ويمكنك تعديلها من قائمة المكونات لتحسين دقة النتيجة.</p>
+      </aside>}
+      {!totals && <p className="notice" role="status"><strong>النتيجة غير مكتملة.</strong> {reviewed.components.some(componentIncomplete) ? ' أكمل بيانات: ' + reviewed.components.filter(componentIncomplete).map(({ name }) => name).join('، ') + '.' : ' راجع مجموع الكميات.'}</p>}
+      {reviewed.components.some(({ aiEstimate }) => aiEstimate) && <p>يتضمن الإجمالي قيمًا غذائية تقديرية بالذكاء الاصطناعي لبعض المكونات.</p>}
+      <AnalysisResult key={result.id} value={reviewed} token={token} onEditing={setEditing} disabled={saving} onChange={(value) => {
         setReviewed(value); setCheckEnergy(false)
       }} />
-      <form key={result.id} className="card form-card" onSubmit={save}>
+      <form className="card form-card" onSubmit={save}>
         {checkEnergy && <p className="notice" role="status">هناك فرق ملحوظ بين السعرات والطاقة المقدّرة من الماكروز. راجع الأرقام أو تابع لاعتماد تقديرك.</p>}
         <Field label="نوع الوجبة"><select value={recordType} disabled={saving} onChange={(event) => {
           setRecordType(event.target.value as MealType)
         }}>{Object.entries(mealTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
         {saveError && <p role="alert" className="notice">{saveError}</p>}
-        <button className="btn btn-primary" disabled={saving}>{saving ? 'جارٍ التنفيذ…' : 'أضف إلى وجبات اليوم'}</button>
+        <button className="btn btn-primary" disabled={saving || editing || !totals}>{saving ? 'جارٍ التنفيذ…' : 'أضف إلى وجبات اليوم'}</button>
       </form>
     </section>}
   </Page>

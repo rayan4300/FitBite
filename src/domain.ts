@@ -11,7 +11,7 @@ export type Profile = {
 
 export type Nutrition = { calories: number; protein: number; carbs: number; fat: number }
 export type MealInput = { name: string; preparation: string; grams: number | null; image: File | null }
-export type VisionEstimate = Nutrition & { id: string; name: string; grams: number; foods: string[]; components?: import('./intake').LoggedComponent[]; referenced?: boolean }
+export type VisionEstimate = { id: string; name: string; components: import('./intake').LoggedComponent[] }
 export type Meal = Nutrition & { id: string; name: string; grams: number; date: string; source: 'demo' | 'verified'; type?: import('./intake').MealType; link?: import('./intake').PlanLink }
 export const mealSlotLabels = {
   breakfast: 'الفطور',

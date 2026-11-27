@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { estimateNutrition, NutritionInputError } from './agents/nutrition.mjs'
 
 import { readPublicAuthConfig } from './auth-config.mjs'
+import { mealFoodOptions, referenceMealFood } from './agents/meal-food-reference.mjs'
 import { analyzeFoodImage, maxImageBytes } from './agents/food-vision.mjs'
 import { verifyAccount, loadNutritionProfile, accountRequest } from './account-context.mjs'
 import { runNutritionAnalyst } from './agents/nutrition-analyst.mjs'
@@ -97,6 +98,14 @@ export function createApiHandler({ authConfig = readPublicAuthConfig(), analyze 
       if (plan) return json(response, 200, await planner.create(authConfig, request.headers.authorization, { ...input, action: input?.action ?? 'preview' }))
       if (vision) {
         await verifySession(authConfig, request.headers.authorization)
+        if (input?.lookup === true) {
+          const { name, grams, preparation } = input
+          if (typeof name !== 'string' || !name.trim() || name.length > 80 || !Number.isInteger(grams) || grams < 1 || grams > 5000) {
+            return json(response, 422, { error: 'أدخل اسم المكوّن والكمية وطريقة الطهي ضمن الاسم عند معرفتها.' })
+          }
+          const match = referenceMealFood(name, null, grams, typeof preparation === 'string' ? preparation.slice(0, 60) : undefined)
+          return json(response, 200, match ?? { options: mealFoodOptions(name, grams) })
+        }
         return json(response, 200, await analyze(input))
       }
       if (assistant) {

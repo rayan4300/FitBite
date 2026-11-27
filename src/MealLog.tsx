@@ -106,11 +106,12 @@ export function MealLog({ meals, loadDetails, remove, timezone = 'Asia/Riyadh', 
           <NutritionValues data={selection.meal} />
           {loading && <p role="status">جارٍ تحميل التفاصيل…</p>}
           {detail?.photo && <img src={detail.photo} alt="الصورة الأصلية للوجبة" className="max-h-72 w-full rounded-xl object-contain" />}
-          {detail?.analysis != null && <p>التحليل تقديري. الإجمالي هو القيم التي اعتمدتها عند الحفظ، وقد يختلف عن مجموع المكونات عند اعتماد الإجمالي يدويًا.</p>}
+          {detail?.analysis != null && <p>التحليل تقديري. تُعرض القيم التي اعتمدتها عند الحفظ.</p>}
           {detail?.analysis == null && detail?.components.length ? <p>القيم محفوظة من الوجبة المخططة وقت تأكيد الأكل.</p> : null}
           {detail?.components.length ? <section className="grid gap-2"><h3>المكونات</h3><ul className="grid gap-2">
             {detail.components.map((item, index) => <li className="border-t border-fit-dark/10 pt-2" key={item.id + index}>
               <strong>{item.name}{item.grams !== undefined && ' · ' + number.format(item.grams) + ' غ'}</strong>
+              {item.aiEstimate && <p>تحليلي الشخصي — تقدير بالذكاء الاصطناعي</p>}
               {item.nutrition ? <NutritionValues data={item.nutrition} /> : <p>القيم الفردية غير متوفرة.</p>}
             </li>)}
           </ul></section> : null}
