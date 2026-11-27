@@ -69,7 +69,7 @@ test('rejects invalid inputs, unclear photos, malformed results and upstream fai
   const invoke = (fetcher, data = input) => analyzeFoodImage(data, { key: 'test-only', fetcher })
   await assert.rejects(invoke(async () => assert.fail(), { ...input, image: 'https://example.com/image.jpg' }), { status: 400 })
   await assert.rejects(invoke(async () => reply({ status: 'unclear' })), { status: 422 })
-  await assert.rejects(invoke(async () => reply({ ...estimate, parts: [{ name: 'بيض', grams: '125' }] })), { status: 502 })
+  await assert.rejects(invoke(async () => reply({ ...estimate, parts: [{ grams: '125' }] })), { status: 502 })
   await assert.rejects(invoke(async () => { throw new Error('network') }), { status: 503 })
   await assert.rejects(invoke(async () => new Response(null, { status: 429 })), (error) => error.status === 429 && error.retryAfter === undefined)
   await assert.rejects(invoke(async () => new Response(null, { status: 429, headers: { 'Retry-After': '120' } })), (error) => error.status === 429 && Date.parse(error.retryAfter) > Date.now())
@@ -125,6 +125,24 @@ test('reference matching preserves preparation and declines ambiguous foods', as
   assert.equal(meal.components[0].grams, 120)
   assert.equal(meal.components[0].nutrition, undefined)
   assert.equal(meal.calories, undefined)
+})
+
+test('keeps usable parts when another quantity or component is missing', async () => {
+  const value = await analyzeFoodImage({ name: 'فلافل مع ليمون', grams: null, preparation: '' }, {
+    key: 'test-only',
+    fetcher: async () => reply({ status: 'ok', name: 'Falafel plate', parts: [
+      { name: 'fried falafel', preparation: 'fried', grams: 100 },
+      { name: 'lemon wedge', grams: 20 },
+      { name: 'حمص', grams: null },
+      null,
+    ] }),
+  })
+  assert.equal(value.name, 'الوجبة المحلّلة')
+  assert.equal(value.components[0].name, 'فلافل')
+  assert.equal(value.components[0].reference?.fdcId, 172455)
+  assert.equal(value.components[1].reference?.fdcId, 167746)
+  assert.equal(value.components[2].nutrition, undefined)
+  assert.equal(value.components[3].name, 'مكوّن يحتاج إلى تحديد')
 })
 
 test('hybrid uses one model request, prefers USDA, and declines unsupported estimates', async () => {

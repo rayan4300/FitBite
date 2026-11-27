@@ -32,7 +32,7 @@ export function sumIntake(meals: Nutrition[]): Nutrition {
 }
 export const nutritionGap = (target: number, consumed: number) => Math.round((target - consumed) * 10) / 10
 
-export type LoggedComponent = { id: string; name: string; grams?: number; quantitySource?: 'estimated' | 'specified' | 'manual'; nutrition?: Nutrition; preparation?: string; manual?: boolean; aiEstimate?: { per100g: Nutrition }; reference?: { fdcId: number; description: string; per100g: Nutrition; dataset?: string } }
+export type LoggedComponent = { id: string; name: string; lookupName?: string; grams?: number; quantitySource?: 'estimated' | 'specified' | 'manual'; nutrition?: Nutrition; preparation?: string; manual?: boolean; aiEstimate?: { per100g: Nutrition }; reference?: { fdcId: number; description: string; per100g: Nutrition; dataset?: string } }
 export type PlanLink = { planId: string; day: string; slot: MealSlot; name?: string }
 export type PhotoRecord = Nutrition & { id: string; name: string; grams: number; type: MealType; components: LoggedComponent[]; analysis: unknown }
 export async function originalPhoto(file: File): Promise<string> {

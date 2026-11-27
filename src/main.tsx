@@ -404,12 +404,12 @@ function Analysis({ onSave, token }: {
     </div>
     {result && reviewed && <section ref={resultsSection} className="results">
       <div className="section-heading"><h2>{reviewed.name} · {reviewed.manual ? 'نتيجة مراجعة' : 'النتيجة التقديرية'}</h2></div>
-      <Metrics values={totals} />
+      <Metrics values={totals ?? (reviewed.components.some((part) => !componentIncomplete(part)) ? sumIntake(reviewed.components.filter((part) => !componentIncomplete(part)).map((part) => part.nutrition!)) : null)} />
       {estimatedQuantities && <aside className="analysis-info" aria-label="ملاحظة عن الكميات">
         <Info size={20} aria-hidden="true" />
         <p>الكميات التي لم تحددها في الوصف تقديرية بناءً على تحليل الذكاء الاصطناعي، ويمكنك تعديلها من قائمة المكونات لتحسين دقة النتيجة.</p>
       </aside>}
-      {!totals && <p className="notice" role="status"><strong>النتيجة غير مكتملة.</strong> {reviewed.components.some(componentIncomplete) ? ' أكمل بيانات: ' + reviewed.components.filter(componentIncomplete).map(({ name }) => name).join('، ') + '.' : ' راجع مجموع الكميات.'}</p>}
+      {!totals && <p className="notice" role="status"><strong>النتيجة غير مكتملة. الأرقام الظاهرة تخص المكونات المكتملة فقط.</strong> {reviewed.components.some(componentIncomplete) ? ' أكمل بيانات: ' + reviewed.components.filter(componentIncomplete).map(({ name }) => name).join('، ') + '.' : ' راجع مجموع الكميات.'}</p>}
       {reviewed.components.some(({ aiEstimate }) => aiEstimate) && <p>يتضمن الإجمالي قيمًا غذائية تقديرية بالذكاء الاصطناعي لبعض المكونات.</p>}
       <AnalysisResult key={result.id} value={reviewed} token={token} onEditing={setEditing} disabled={saving} onChange={(value) => {
         setReviewed(value); setCheckEnergy(false)
